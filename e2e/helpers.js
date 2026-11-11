@@ -1,5 +1,5 @@
 /**
- * Helper utilities for Voyage AI Travel Playwright E2E Tests
+ * Helper utilities for Voyage Playwright E2E Tests
  */
 
 /**

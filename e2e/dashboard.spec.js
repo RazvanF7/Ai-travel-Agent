@@ -9,7 +9,7 @@ test.describe('Dashboard E2E Tests', () => {
 
   test('should render the dashboard layout correctly', async ({ page }) => {
     // Header check
-    await expect(page.locator('.app-header .app-logo')).toContainText('Voyage AI Travel');
+    await expect(page.locator('.app-header .app-logo')).toContainText('Voyage');
     await expect(page.locator('.user-menu')).toContainText('David');
     await expect(page.locator('.user-avatar')).toHaveText('D');
 

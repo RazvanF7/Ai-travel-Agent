@@ -7,7 +7,7 @@ test.describe('Login & Sign Up E2E Tests', () => {
 
   test('should render sign in form by default', async ({ page }) => {
     // Check main title
-    await expect(page.locator('h1')).toContainText('Voyage AI Travel');
+    await expect(page.locator('h1')).toContainText('Voyage');
     
     // Sign In form should be visible, Sign Up hidden
     await expect(page.locator('#signin-form')).toBeVisible();

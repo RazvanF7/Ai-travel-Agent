@@ -1,140 +1,155 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}{{ trip.destination }} · Voyage{% endblock %}
+
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/trip.css' %}">
+<link rel="stylesheet" href="{% static 'css/trip.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
-<div class="trip-dashboard">
-  <!-- Header -->
-  <header class="trip-header">
-    <div style="display: flex; align-items: center; gap: 16px;">
-      <a href="{% url 'dashboard' %}" class="btn btn-ghost btn-sm"
-        style="color: var(--text-primary); text-decoration: none;">
-        ← Back
-      </a>
-      <div class="trip-logo">
-        <span class="trip-logo-icon">▲</span>
-        Travel Hub
-      </div>
+<div class="page-container trip-dashboard">
+  <header class="app-header trip-header">
+    <div class="app-header-left">
+      <a href="{% url 'dashboard' %}" class="header-link">&larr; All trips</a>
+      <a class="app-logo trip-logo" href="{% url 'landing' %}"><span class="logo-mark" aria-hidden="true"></span>Voyage</a>
     </div>
-    <div class="trip-user-menu">
-      <span style="font-size: 0.875rem;">{{ request.user.first_name|default:request.user.email }}</span>
-      <div class="trip-user-avatar">
-        {{ request.user.first_name.0|default:request.user.email.0|upper }}
-      </div>
-      <a href="{% url 'logout' %}" class="btn btn-sm btn-primary" style="text-decoration: none;">Logout</a>
+    <div class="user-menu trip-user-menu">
+      <span class="user-name">{{ request.user.first_name|default:request.user.email }}</span>
+      <div class="user-avatar trip-user-avatar" aria-hidden="true">{{ request.user.first_name.0|default:request.user.email.0|upper }}</div>
+      <a href="{% url 'logout' %}" class="header-link">Logout</a>
     </div>
   </header>
 
-  <div class="trip-layout-grid">
-    <!-- Main Content Column -->
-    <div>
-      <!-- Trip Hero -->
-      <div class="trip-hero" style="background-image: url('{% static 'images/act_train_1777903567136.png' %}');">
-        <div class="trip-hero-content">
-          <h1 class="trip-hero-title">{{ trip.destination }}</h1>
-          <div class="trip-hero-meta">
-            <span>{{ trip.start_date|date:"M d, Y" }} → {{ trip.end_date|date:"M d, Y" }}</span>
-            <span class="trip-hero-badge">{{ trip.duration_days|default:"--" }} days</span>
-          </div>
+  <main id="main" class="trip-main">
+    <section class="trip-hero" id="trip-hero">
+      <div class="trip-hero-content">
+        <p class="trip-hero-group">{{ trip.group.name }}</p>
+        <h1 class="trip-hero-title">{{ trip.destination }}</h1>
+        <div class="trip-hero-meta">
+          <span>{{ trip.start_date|date:"M j, Y" }} to {{ trip.end_date|date:"M j, Y" }}</span>
+          <span class="trip-hero-badge">{{ trip.duration_days|default:"--" }} days</span>
         </div>
-        {% if trip.budget %}
-        <div class="trip-budget-coin">
-          <span style="font-size: 1.5rem; font-weight: 700;">$</span>
-          <span class="trip-budget-coin-label">Budget</span>
-          <span class="trip-budget-coin-value">{{ trip.budget }} {{ trip.currency }}</span>
+      </div>
+      {% if trip.budget %}
+      <div class="trip-budget">
+        <span class="trip-budget-label">Budget</span>
+        <span class="trip-budget-value">{{ trip.budget }} {{ trip.currency }}</span>
+      </div>
+      {% endif %}
+      <a class="photo-credit" id="trip-hero-credit" target="_blank" rel="noopener" hidden></a>
+    </section>
+
+    {% if trip.description %}
+    <p class="trip-description">{{ trip.description }}</p>
+    {% endif %}
+
+    <div class="trip-layout-grid">
+      <div class="trip-primary">
+        <div class="trip-tabs-container" id="trip-tabs" role="tablist" aria-label="Trip sections">
+          <button type="button" class="trip-tab active" id="tabbtn-itinerary" data-tab="itinerary" role="tab" aria-selected="true" aria-controls="tab-itinerary">Itinerary</button>
+          <button type="button" class="trip-tab" id="tabbtn-chat" data-tab="chat" role="tab" aria-selected="false" aria-controls="tab-chat" tabindex="-1">Chat</button>
+          <button type="button" class="trip-tab" id="tabbtn-checklist" data-tab="checklist" role="tab" aria-selected="false" aria-controls="tab-checklist" tabindex="-1">Checklist</button>
+          <button type="button" class="trip-tab" id="tabbtn-expenses" data-tab="expenses" role="tab" aria-selected="false" aria-controls="tab-expenses" tabindex="-1">Expenses</button>
+          <button type="button" class="trip-tab" id="tabbtn-concierge" data-tab="concierge" role="tab" aria-selected="false" aria-controls="tab-concierge" tabindex="-1">AI Concierge</button>
         </div>
-        {% endif %}
-      </div>
 
-      <!-- Tabs -->
-      <div class="trip-tabs-container" id="trip-tabs">
-        <button class="trip-tab active" data-tab="itinerary">Itinerary</button>
-        <button class="trip-tab" data-tab="chat">Chat</button>
-        <button class="trip-tab" data-tab="checklist">Checklist</button>
-        <button class="trip-tab" data-tab="expenses">Expenses</button>
-        <button class="trip-tab" data-tab="concierge">AI Concierge</button>
-      </div>
+        <div id="tab-content">
+          <!-- Itinerary -->
+          <div id="tab-itinerary" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-itinerary">
+            <div class="pane-toolbar">
+              <button type="button" class="btn btn-dark" id="btn-toggle-ai-gen" aria-expanded="false" aria-controls="ai-generator-container">Generate with AI</button>
+              <button type="button" class="btn btn-secondary" id="btn-toggle-add-activity" aria-expanded="false" aria-controls="add-activity-container">Add activity</button>
+            </div>
 
-      <!-- Tab Content -->
-      <div class="animate-fade-in" id="tab-content">
-        <!-- Itinerary Tab -->
-        <div id="tab-itinerary" class="tab-pane">
-          <div style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
-            <button class="btn btn-teal" id="btn-toggle-ai-gen">Generate with AI</button>
-          </div>
-
-          <div id="ai-generator-container" style="display: none; margin-bottom: 24px;">
-            <div class="glass-card-static">
-              <h3 style="margin-bottom: 16px;">AI Itinerary Generator</h3>
-              <form id="ai-gen-form">
-                <div class="input-group" style="margin-bottom: 16px;">
-                  <label>Travel Style & Preferences</label>
-                  <textarea id="ai-gen-prompt" class="input"
-                    placeholder="E.g., relaxed pace, focused on food and history..." required></textarea>
+            <div id="ai-generator-container" class="card pane-panel" style="display: none;">
+              <h3>AI Itinerary Generator</h3>
+              <form id="ai-gen-form" class="form-stack">
+                <div class="input-group">
+                  <label for="ai-gen-prompt">Travel style and preferences</label>
+                  <textarea id="ai-gen-prompt" class="input" required aria-describedby="ai-gen-hint"
+                    placeholder="Relaxed pace, mostly food and history, one museum a day"></textarea>
+                  <span class="field-hint" id="ai-gen-hint">Each run counts toward a limit of 3 per minute and 10 per hour.</span>
                 </div>
-                <button type="submit" class="btn btn-primary" id="btn-run-ai-gen">Generate Itinerary</button>
+                <div>
+                  <button type="submit" class="btn btn-primary" id="btn-run-ai-gen">Generate Itinerary</button>
+                </div>
               </form>
-              <div id="ai-gen-progress" style="margin-top: 16px; display: none;"></div>
+              <div id="ai-gen-progress" class="ai-gen-progress" role="status" style="display: none;"></div>
+            </div>
+
+            <div id="add-activity-container" class="card pane-panel" style="display: none;">
+              <h3>Add an activity</h3>
+              <form id="add-activity-form" class="activity-form">
+                <div class="input-group activity-form-title">
+                  <label for="activity-title">Activity</label>
+                  <input id="activity-title" class="input" maxlength="200" autocomplete="off" required />
+                </div>
+                <div class="input-group">
+                  <label for="activity-day">Day</label>
+                  <select id="activity-day" class="input"></select>
+                </div>
+                <div class="input-group">
+                  <label for="activity-location">Location <span class="optional">(optional)</span></label>
+                  <input id="activity-location" class="input" maxlength="200" autocomplete="off" />
+                </div>
+                <button type="submit" class="btn btn-primary" id="btn-add-activity">Add to itinerary</button>
+              </form>
+            </div>
+
+            <div id="itinerary-list" aria-live="polite">
+              <p class="loading-text">Loading itinerary...</p>
+            </div>
+
+            <div id="submit-reviews-container" class="submit-reviews" style="display: none;">
+              <p class="muted">Rate the activities you've done, then submit all ratings at once.</p>
+              <button type="button" class="btn btn-primary" id="btn-submit-reviews">Submit ratings</button>
             </div>
           </div>
 
-          <div id="itinerary-list">
-            Loading itinerary...
-          </div>
-
-          <div id="submit-reviews-container" style="display: none; text-align: center;">
-            <button class="btn-submit-reviews" id="btn-submit-reviews">
-              Submit Reviews
-            </button>
-          </div>
-        </div>
-
-        <!-- Chat Tab -->
-        <div id="tab-chat" class="tab-pane" style="display: none;">
-          <div class="chat-window">
-            <div id="chat-messages" class="chat-messages">
-              Loading chat...
+          <!-- Chat -->
+          <div id="tab-chat" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-chat" style="display: none;">
+            <div class="chat-window">
+              <div id="chat-messages" class="chat-messages" aria-live="polite">
+                <p class="loading-text">Loading chat...</p>
+              </div>
+              <form id="chat-form" class="chat-input-bar">
+                <label for="chat-input" class="visually-hidden">Message {{ trip.group.name }}</label>
+                <input id="chat-input" class="input chat-input-field" placeholder="Message {{ trip.group.name }}" autocomplete="off" required />
+                <button type="submit" class="btn btn-primary chat-send-btn" id="btn-send-chat">Send</button>
+              </form>
             </div>
-            <form id="chat-form" class="chat-input-bar">
-              <input id="chat-input" class="input chat-input-field" placeholder="Type a message..." required />
-              <button type="submit" class="btn btn-primary chat-send-btn" id="btn-send-chat">Send</button>
-            </form>
           </div>
-        </div>
 
-        <!-- Checklist Tab -->
-        <div id="tab-checklist" class="tab-pane" style="display: none;">
-          <div class="glass-card-static" style="margin-bottom: 20px;">
-            <h4 style="margin-bottom: 16px;">Add Item</h4>
-            <form id="checklist-form" style="display: flex; gap: 8px;">
-              <input id="checklist-title" class="input" style="flex: 1;" placeholder="Passport, Tickets..." required />
-              <button type="submit" class="btn btn-primary">Add</button>
+          <!-- Checklist -->
+          <div id="tab-checklist" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-checklist" style="display: none;">
+            <form id="checklist-form" class="card checklist-form">
+              <label for="checklist-title" class="field-label">Add an item</label>
+              <div class="inline-form">
+                <input id="checklist-title" class="input" maxlength="200" autocomplete="off" placeholder="Passport, train tickets, adapter" required />
+                <button type="submit" class="btn btn-primary">Add</button>
+              </div>
             </form>
+            <div id="checklist-items" class="checklist-list">
+              <p class="loading-text">Loading checklist...</p>
+            </div>
           </div>
-          <div id="checklist-items">
-            Loading checklist...
-          </div>
-        </div>
 
-        <!-- Expenses Tab -->
-        <div id="tab-expenses" class="tab-pane" style="display: none;">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
-            <div>
-              <h3 style="margin-bottom: 16px;">Log Expense</h3>
-              <form id="expense-form" class="glass-card-static flex-col gap-sm">
+          <!-- Expenses -->
+          <div id="tab-expenses" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-expenses" style="display: none;">
+            <div class="expenses-layout">
+              <form id="expense-form" class="card form-stack">
+                <h3>Log an expense</h3>
                 <div class="input-group">
-                  <label>Amount ({{ trip.currency }})</label>
-                  <input type="number" id="expense-amount" class="input" step="0.01" required />
+                  <label for="expense-amount">Amount ({{ trip.currency }})</label>
+                  <input type="number" id="expense-amount" class="input" step="0.01" min="0.01" inputmode="decimal" required />
                 </div>
                 <div class="input-group">
-                  <label>Description</label>
-                  <input type="text" id="expense-description" class="input" required />
+                  <label for="expense-description">What was it for?</label>
+                  <input type="text" id="expense-description" class="input" maxlength="200" autocomplete="off" required />
                 </div>
                 <div class="input-group">
-                  <label>Category</label>
+                  <label for="expense-category">Category</label>
                   <select id="expense-category" class="input">
                     <option value="Transport">Transport</option>
                     <option value="Food">Food</option>
@@ -142,114 +157,186 @@
                     <option value="Other">Other</option>
                   </select>
                 </div>
-                <button type="submit" class="btn btn-primary" style="margin-top: 16px;">Add Expense</button>
+                <p class="field-hint">You're recorded as the payer. The amount is split equally between everyone in the group.</p>
+                <button type="submit" class="btn btn-primary">Add Expense</button>
+              </form>
+
+              <div id="expense-summary" class="card" aria-live="polite">
+                <p class="loading-text">Loading summary...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Concierge -->
+          <div id="tab-concierge" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-concierge" style="display: none;">
+            <div class="concierge-window card">
+              <div id="concierge-messages" class="concierge-messages" aria-live="polite">
+                <div class="message assistant">
+                  <div class="message-bubble">Hi! I'm your AI Concierge for {{ trip.destination }}. How can I help?</div>
+                </div>
+              </div>
+              <div class="concierge-suggestions" aria-label="Suggested questions">
+                <button type="button" class="chip" data-question="Where can we eat well on a budget in {{ trip.destination }}?">Eating on a budget</button>
+                <button type="button" class="chip" data-question="What should we book in advance for {{ trip.destination }}?">What to book ahead</button>
+                <button type="button" class="chip" data-question="What is the easiest way to get around {{ trip.destination }}?">Getting around</button>
+              </div>
+              <form id="concierge-form" class="chat-input-bar">
+                <label for="concierge-input" class="visually-hidden">Ask the concierge</label>
+                <input id="concierge-input" class="input" autocomplete="off"
+                  placeholder="Ask about places to eat, things to do..." required />
+                <button type="submit" class="btn btn-primary" id="btn-send-concierge">Ask</button>
               </form>
             </div>
-            <div>
-              <h3 style="margin-bottom: 16px;">Summary</h3>
-              <div id="expense-summary" class="glass-card-static">
-                Loading summary...
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- AI Concierge Tab -->
-        <div id="tab-concierge" class="tab-pane" style="display: none;">
-          <div class="glass-card-static" style="height: 500px; display: flex; flex-direction: column;">
-            <div id="concierge-messages"
-              style="flex: 1; overflow-y: auto; padding: 16px; background: var(--bg-primary); margin-bottom: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
-              <div class="message assistant">
-                <div class="message-bubble">Hi! I'm your AI Concierge for {{ trip.destination }}. How can I help?</div>
-              </div>
-            </div>
-            <form id="concierge-form" style="display: flex; gap: 8px;">
-              <input id="concierge-input" class="input" style="flex: 1;"
-                placeholder="Ask about places to eat, things to do..." required />
-              <button type="submit" class="btn btn-primary" id="btn-send-concierge">Ask</button>
-            </form>
           </div>
         </div>
       </div>
+
+      <aside class="sidebar-container" aria-labelledby="sidebar-title">
+        <h2 class="sidebar-title" id="sidebar-title">Trip overview</h2>
+
+        <section class="sidebar-card">
+          <div class="sidebar-card-header">
+            <h3>Latest message</h3>
+            <button type="button" class="link-button" data-open-tab="chat">Open chat</button>
+          </div>
+          <div class="sidebar-preview" id="sidebar-chat"><span class="loading-text">Loading chat...</span></div>
+        </section>
+
+        <section class="sidebar-card">
+          <div class="sidebar-card-header">
+            <h3>Checklist</h3>
+            <button type="button" class="link-button" data-open-tab="checklist">Open checklist</button>
+          </div>
+          <div id="sidebar-checklist"><span class="loading-text">Loading...</span></div>
+        </section>
+
+        <section class="sidebar-card">
+          <div class="sidebar-card-header">
+            <h3>Expenses</h3>
+            <button type="button" class="link-button" data-open-tab="expenses">Open expenses</button>
+          </div>
+          <div id="sidebar-expenses"><span class="loading-text">Loading...</span></div>
+        </section>
+
+        <section class="sidebar-card">
+          <div class="sidebar-card-header">
+            <h3>AI Concierge</h3>
+          </div>
+          <p class="sidebar-text">Ask about places to eat and things to do in {{ trip.destination }}.</p>
+          <button type="button" class="btn btn-secondary btn-sm btn-block" id="sidebar-ask-concierge">Ask the concierge</button>
+        </section>
+      </aside>
     </div>
+  </main>
 
-    <!-- Sidebar Column -->
-    <div>
-      <div class="sidebar-container">
-        <h2 class="sidebar-title">Travel Tools</h2>
-
-        <!-- AI Chat Card Preview -->
-        <div class="sidebar-card">
-          <div class="sidebar-card-header">AI Chat Card</div>
-          <div class="ai-bubble" id="sidebar-chat">
-            <span style="color: var(--text-tertiary)">Loading chat...</span>
-          </div>
-        </div>
-
-        <!-- Checklist Preview -->
-        <div class="sidebar-card">
-          <div class="sidebar-card-header">Checklist</div>
-          <div id="sidebar-checklist">Loading...</div>
-        </div>
-
-        <!-- Expenses Preview -->
-        <div class="sidebar-card">
-          <div class="sidebar-card-header">Expenses</div>
-          <div id="sidebar-expenses">Loading...</div>
-        </div>
-
-        <!-- AI Concierge Preview -->
-        <div class="sidebar-card">
-          <div class="sidebar-card-header">AI Concierge</div>
-          <div style="text-align: center; margin-bottom: 12px;">
-            <span style="font-size: 1.5rem; font-weight: 700; color: var(--accent-primary);">AI</span>
-          </div>
-          <div
-            style="display: flex; align-items: center; background: var(--bg-glass); border: 1px solid var(--border-subtle); padding: 8px 12px; border-radius: var(--radius-full); font-size: 0.8125rem;">
-            <span style="flex: 1; color: var(--text-secondary);">Find me a quiet tea house</span>
-            <span
-              style="background: var(--accent-primary); width: 24px; height: 24px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
-          </div>
-        </div>
-      </div>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>&copy; 2026 Voyage</span>
+      <nav aria-label="Footer"><a href="{% url 'dashboard' %}">All trips</a></nav>
     </div>
-  </div>
-
-  <footer
-    style="background: var(--bg-secondary); border-top: 1px solid var(--border-subtle); padding: 16px; text-align: center; color: var(--text-tertiary); font-size: 0.875rem; margin-top: 40px;">
-    © 2026 Voyage AI Travel
   </footer>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script type="module">
+  import { getDestinationPhoto, creditText } from "{% static 'js/destination-photo.js' %}?v=1";
+
+  // Header photo of the destination; the plain dark banner stays if none is found
+  getDestinationPhoto('{{ trip.destination|escapejs }}', 1600).then(photo => {
+    if (!photo) return;
+    const hero = document.getElementById('trip-hero');
+    const credit = document.getElementById('trip-hero-credit');
+    const img = new Image();
+    img.onload = () => {
+      hero.style.backgroundImage = `url("${photo.src.replace(/"/g, '%22')}")`;
+      hero.classList.add('has-photo');
+      credit.textContent = creditText(photo);
+      credit.href = photo.sourceUrl;
+      credit.hidden = false;
+    };
+    img.src = photo.src;
+  });
+
   const tripId = {{ trip.id }};
   const groupId = {{ trip.group.id }};
   const currentUserId = {{ request.user.id }};
+  const tripCurrency = '{{ trip.currency|escapejs }}';
+  const tripStart = '{{ trip.start_date|date:"Y-m-d" }}';
+  const tripDays = {{ trip.duration_days|default:1 }};
+  const esc = window.escapeHtml;
 
-  // Tab Switching
-  const tabs = document.querySelectorAll('.trip-tab');
+  // Tabs (arrow keys move between tabs, as in the WAI-ARIA tabs pattern)
+  const tabs = [...document.querySelectorAll('.trip-tab')];
   const panes = document.querySelectorAll('.tab-pane');
 
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
-      panes.forEach(p => p.style.display = 'none');
+  function activateTab(name, moveFocus = false) {
+    tabs.forEach(t => {
+      const active = t.dataset.tab === name;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+      t.tabIndex = active ? 0 : -1;
+      if (active && moveFocus) t.focus();
+    });
+    panes.forEach(p => p.style.display = p.id === 'tab-' + name ? 'block' : 'none');
+    if (name === 'chat') scrollChatToBottom();
+  }
 
-      tab.classList.add('active');
-      const targetId = 'tab-' + tab.getAttribute('data-tab');
-      document.getElementById(targetId).style.display = 'block';
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => activateTab(tab.dataset.tab));
+    tab.addEventListener('keydown', (e) => {
+      let next = null;
+      if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (e.key === 'Home') next = tabs[0];
+      if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (next) {
+        e.preventDefault();
+        activateTab(next.dataset.tab, true);
+      }
     });
   });
 
-  // Load Data
+  document.querySelectorAll('[data-open-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activateTab(btn.dataset.openTab);
+      document.getElementById('trip-tabs').scrollIntoView({ block: 'start' });
+    });
+  });
+
+  document.getElementById('sidebar-ask-concierge').addEventListener('click', () => {
+    activateTab('concierge');
+    document.getElementById('concierge-input').focus();
+  });
+
+  function showToast(message, isError = false) {
+    document.querySelector('.review-toast')?.remove();
+    const toast = document.createElement('div');
+    toast.className = 'review-toast' + (isError ? ' error' : '');
+    toast.setAttribute('role', 'status');
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+
+  function formatMoney(value, currency = tripCurrency) {
+    return `${Number(value).toFixed(2)} ${esc(currency)}`;
+  }
+
+  function dayDate(day) {
+    const d = new Date(tripStart + 'T00:00:00');
+    if (isNaN(d)) return '';
+    d.setDate(d.getDate() + day - 1);
+    return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+
+  // ───── Itinerary ─────
   async function loadItinerary() {
     try {
       const items = await window.api.itinerary.list(tripId);
       const container = document.getElementById('itinerary-list');
       if (items.length === 0) {
-        container.innerHTML = '<div class="glass-card-static empty-state"><h3>No itinerary yet</h3><p>Use the AI generator or add activities manually to build your trip plan!</p></div>';
+        container.innerHTML = '<div class="card empty-state"><h3>No itinerary yet</h3><p>Use "Generate with AI" for a draft plan, or "Add activity" to add one yourself.</p></div>';
         return;
       }
 
@@ -258,58 +345,134 @@
 
       items.forEach(item => {
         if (item.day !== currentDay) {
-          if (currentDay !== -1) html += '</div></div>';
+          if (currentDay !== -1) html += '</div></section>';
           currentDay = item.day;
-          html += `<div style="margin-bottom: 28px;">
-            <h3 class="itinerary-day-header">
-              Day ${item.day}
-            </h3>
-            <div style="display: flex; flex-direction: column; gap: 12px;">`;
+          html += `<section class="itinerary-day">
+            <h3 class="itinerary-day-header">Day ${Number(item.day)} <span>${dayDate(item.day)}</span></h3>
+            <div class="itinerary-day-items">`;
         }
 
         const uid = `star-${item.id}`;
+        const time = item.start_time ? esc(item.start_time.slice(0, 5)) : '';
         html += `
-          <div class="activity-card" data-activity-id="${item.id}" data-activity-title="${item.title.replace(/"/g, '&quot;')}">
-            <div class="activity-icon-circle" style="font-weight: 700; font-size: 0.75rem; color: var(--accent-primary);">&#9679;</div>
+          <article class="activity-card${time || item.duration_minutes ? '' : ' no-time'}" data-activity-id="${item.id}" data-activity-title="${esc(item.title)}">
+            <div class="activity-time">
+              ${time ? `<span class="activity-time-badge">${time}</span>` : ''}
+              ${item.duration_minutes ? `<span class="activity-duration-badge">${Number(item.duration_minutes)} min</span>` : ''}
+            </div>
             <div class="activity-content">
-              <div class="activity-title">${item.title}</div>
-              ${item.location ? `<div class="activity-location">${item.location}</div>` : ''}
-              ${item.description ? `<div class="activity-desc">${item.description}</div>` : ''}
-              <div class="star-rating" id="rating-${item.id}">
-                <input type="radio" id="${uid}-5" name="${uid}" value="5"/><label for="${uid}-5">★</label>
-                <input type="radio" id="${uid}-4" name="${uid}" value="4"/><label for="${uid}-4">★</label>
-                <input type="radio" id="${uid}-3" name="${uid}" value="3"/><label for="${uid}-3">★</label>
-                <input type="radio" id="${uid}-2" name="${uid}" value="2"/><label for="${uid}-2">★</label>
-                <input type="radio" id="${uid}-1" name="${uid}" value="1"/><label for="${uid}-1">★</label>
+              <div class="activity-title">${esc(item.title)}</div>
+              ${item.location ? `<div class="activity-location">${esc(item.location)}</div>` : ''}
+              ${item.description ? `<div class="activity-desc">${esc(item.description)}</div>` : ''}
+              <div class="activity-footer">
+                <fieldset class="star-rating-group">
+                  <legend class="visually-hidden">Your rating for ${esc(item.title)}</legend>
+                  <div class="star-rating" id="rating-${item.id}">
+                    ${[5, 4, 3, 2, 1].map(n => `<input type="radio" id="${uid}-${n}" name="${uid}" value="${n}" class="visually-hidden"/><label for="${uid}-${n}" title="${n} of 5"><span aria-hidden="true">&#9733;</span><span class="visually-hidden">${n} star${n > 1 ? 's' : ''}</span></label>`).join('')}
+                  </div>
+                </fieldset>
+                <button type="button" class="btn btn-ghost btn-sm btn-danger-text" onclick="deleteItineraryItem(${item.id})"
+                  aria-label="Delete ${esc(item.title)}">Delete</button>
               </div>
-              <div class="star-rating-label">Rate this activity</div>
-              <button class="btn btn-ghost btn-sm" onclick="deleteItineraryItem(${item.id})" style="color: var(--accent-danger); padding: 4px 0; align-self: flex-start; margin-top: 8px; font-size: 0.75rem;">
-                Delete
-              </button>
             </div>
-            <div class="activity-meta">
-              ${item.start_time ? `<div class="activity-time-badge">${item.start_time}</div>` : ''}
-              ${item.duration_minutes ? `<div class="activity-duration-badge">${item.duration_minutes}min</div>` : ''}
-            </div>
-          </div>
+          </article>
         `;
       });
-      if (currentDay !== -1) html += '</div></div>';
+      if (currentDay !== -1) html += '</div></section>';
       container.innerHTML = html;
     } catch (e) {
       console.error(e);
+      document.getElementById('itinerary-list').innerHTML = '<p class="error-text">Could not load the itinerary. Reload the page to try again.</p>';
     }
   }
 
   window.deleteItineraryItem = async (itemId) => {
+    if (!confirm('Delete this activity from the itinerary?')) return;
     try {
       await window.api.itinerary.delete(tripId, itemId);
       loadItineraryWithReviews();
     } catch (e) {
-      alert(e.message);
+      showToast(e.message, true);
     }
   };
 
+  function togglePanel(buttonId, panelId, focusId) {
+    const button = document.getElementById(buttonId);
+    const panel = document.getElementById(panelId);
+    const open = panel.style.display === 'none';
+    panel.style.display = open ? 'block' : 'none';
+    button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && focusId) document.getElementById(focusId).focus();
+  }
+
+  document.getElementById('btn-toggle-ai-gen').addEventListener('click', () =>
+    togglePanel('btn-toggle-ai-gen', 'ai-generator-container', 'ai-gen-prompt'));
+  document.getElementById('btn-toggle-add-activity').addEventListener('click', () =>
+    togglePanel('btn-toggle-add-activity', 'add-activity-container', 'activity-title'));
+
+  // Manual activity
+  const daySelect = document.getElementById('activity-day');
+  for (let d = 1; d <= Math.max(1, tripDays); d++) {
+    const opt = document.createElement('option');
+    opt.value = d;
+    opt.textContent = `Day ${d}${dayDate(d) ? ', ' + dayDate(d) : ''}`;
+    daySelect.appendChild(opt);
+  }
+
+  document.getElementById('add-activity-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btn-add-activity');
+    const title = document.getElementById('activity-title');
+    const location = document.getElementById('activity-location');
+    btn.disabled = true;
+    try {
+      await window.api.itinerary.create(tripId, {
+        title: title.value.trim(),
+        day: parseInt(daySelect.value, 10),
+        location: location.value.trim(),
+      });
+      title.value = '';
+      location.value = '';
+      title.focus();
+      showToast('Activity added');
+      loadItineraryWithReviews();
+    } catch (e) {
+      showToast(e.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // AI generator
+  document.getElementById('ai-gen-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const prompt = document.getElementById('ai-gen-prompt').value;
+    const progressDiv = document.getElementById('ai-gen-progress');
+    const btn = document.getElementById('btn-run-ai-gen');
+
+    btn.disabled = true;
+    progressDiv.style.display = 'block';
+    progressDiv.classList.remove('is-error');
+    progressDiv.textContent = 'Generating itinerary... this usually takes under a minute.';
+
+    try {
+      await window.api.ai.generateItinerary({ trip_id: tripId, prompt });
+      progressDiv.textContent = 'Done! The new activities are listed below.';
+      btn.disabled = false;
+      setTimeout(() => {
+        document.getElementById('ai-generator-container').style.display = 'none';
+        document.getElementById('btn-toggle-ai-gen').setAttribute('aria-expanded', 'false');
+        progressDiv.style.display = 'none';
+      }, 1500);
+      loadItineraryWithReviews();
+    } catch (e) {
+      progressDiv.textContent = 'Error: ' + e.message;
+      progressDiv.classList.add('is-error');
+      btn.disabled = false;
+    }
+  });
+
+  // ───── Checklist ─────
   async function loadChecklists() {
     try {
       const items = await window.api.checklists.list(tripId);
@@ -317,37 +480,33 @@
       const sidebarContainer = document.getElementById('sidebar-checklist');
 
       if (items.length === 0) {
-        container.innerHTML = '<div style="color: var(--text-tertiary);">No items yet.</div>';
-        sidebarContainer.innerHTML = '<div style="font-size: 0.875rem; color: var(--text-tertiary);">No pending tasks!</div>';
+        container.innerHTML = '<div class="card empty-state"><h3>No items yet</h3><p>Add documents to bring, things to book, or anything the group shouldn\'t forget.</p></div>';
+        sidebarContainer.innerHTML = '<p class="sidebar-text">No pending tasks.</p>';
         return;
       }
 
-      let html = '';
-      items.forEach(item => {
-        html += `
-          <div class="glass-card-static" style="margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
-            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; flex: 1;">
-              <input type="checkbox" ${item.is_completed ? 'checked' : ''} onchange="toggleChecklist(${item.id})" />
-              <span style="${item.is_completed ? 'text-decoration: line-through; color: var(--text-tertiary);' : 'color: var(--text-primary);'}">${item.title}</span>
-            </label>
-            <button class="btn btn-ghost btn-sm" onclick="deleteChecklist(${item.id})" style="color: var(--accent-danger); font-size: 0.75rem;">Delete</button>
-          </div>
-        `;
-      });
-      container.innerHTML = html;
+      container.innerHTML = items.map(item => `
+        <div class="checklist-row${item.is_completed ? ' is-done' : ''}">
+          <label class="checklist-label">
+            <input type="checkbox" ${item.is_completed ? 'checked' : ''} onchange="toggleChecklist(${item.id})" />
+            <span>${esc(item.title)}</span>
+          </label>
+          ${item.is_completed && item.completed_by_name ? `<span class="checklist-meta">Done by ${esc(item.completed_by_name)}</span>` : ''}
+          <button type="button" class="btn btn-ghost btn-sm btn-danger-text" onclick="deleteChecklist(${item.id})"
+            aria-label="Delete ${esc(item.title)}">Delete</button>
+        </div>
+      `).join('');
 
-      const uncompleted = items.filter(i => !i.is_completed).slice(0, 3);
-      let sbHtml = '';
-      uncompleted.forEach(item => {
-        sbHtml += `
-          <div class="checklist-item-preview">
-            <div class="check-circle" style="background: var(--border-medium); color: var(--border-medium);"></div>
-            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary);">${item.title}</span>
-          </div>
-        `;
-      });
-      if (uncompleted.length === 0) sbHtml = '<div style="font-size: 0.875rem; color: var(--text-tertiary);">No pending tasks!</div>';
-      sidebarContainer.innerHTML = sbHtml;
+      const pending = items.filter(i => !i.is_completed);
+      if (pending.length === 0) {
+        sidebarContainer.innerHTML = '<p class="sidebar-text">No pending tasks. Everything is done.</p>';
+        return;
+      }
+      sidebarContainer.innerHTML = `
+        <p class="sidebar-text">${pending.length} of ${items.length} still to do</p>
+        <ul class="sidebar-list">
+          ${pending.slice(0, 3).map(item => `<li class="checklist-item-preview">${esc(item.title)}</li>`).join('')}
+        </ul>`;
     } catch (e) {
       console.error(e);
     }
@@ -358,7 +517,7 @@
       await window.api.checklists.toggle(tripId, itemId);
       loadChecklists();
     } catch (e) {
-      alert(e.message);
+      showToast(e.message, true);
     }
   };
 
@@ -367,7 +526,7 @@
       await window.api.checklists.remove(tripId, itemId);
       loadChecklists();
     } catch (e) {
-      alert(e.message);
+      showToast(e.message, true);
     }
   };
 
@@ -375,14 +534,15 @@
     e.preventDefault();
     const titleInput = document.getElementById('checklist-title');
     try {
-      await window.api.checklists.create(tripId, { title: titleInput.value });
+      await window.api.checklists.create(tripId, { title: titleInput.value.trim() });
       titleInput.value = '';
       loadChecklists();
     } catch (e) {
-      alert(e.message);
+      showToast(e.message, true);
     }
   });
 
+  // ───── Expenses ─────
   async function loadExpenses() {
     try {
       const expenses = await window.api.finance.expenses(tripId);
@@ -392,43 +552,53 @@
       let total = 0;
       expenses.forEach(e => total += parseFloat(e.amount));
 
-      let html = `<div style="font-size: 2rem; font-weight: 700; color: var(--text-primary);">${total.toFixed(2)} ${'{{ trip.currency }}'}</div><div style="color: var(--text-secondary); margin-bottom: 16px;">Total Trip Expenses</div>`;
+      let html = `<div class="expense-total">
+        <span class="expense-total-value">${formatMoney(total)}</span>
+        <span class="expense-total-label">Total Trip Expenses</span>
+      </div>`;
 
       if (expenses.length > 0) {
-        html += '<div style="display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; margin-bottom: 16px;">';
+        html += '<ul class="expense-list">';
         expenses.forEach(e => {
-          let payerName = e.payer ? (e.payer.username || 'Unknown') : 'Unknown';
-          html += `<div style="display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid var(--border-subtle);">
-            <div><strong style="color: var(--text-primary);">${e.description}</strong> <span style="color: var(--text-tertiary); font-size: 0.75rem;">(paid by ${payerName})</span></div>
-            <div style="color: var(--text-secondary);">${e.amount} ${'{{ trip.currency }}'}</div>
-          </div>`;
+          const payerName = !e.payer ? 'Unknown'
+            : e.payer.id === currentUserId ? 'you'
+            : (e.payer.first_name || e.payer.username || 'Unknown');
+          html += `<li class="expense-row">
+            <div>
+              <strong>${esc(e.description)}</strong>
+              <span class="expense-meta">${esc(e.category || '')}${e.category ? ', ' : ''}paid by ${esc(payerName)}</span>
+            </div>
+            <span class="expense-amount">${formatMoney(e.amount, e.currency || tripCurrency)}</span>
+          </li>`;
         });
-        html += '</div>';
+        html += '</ul>';
+      } else {
+        html += '<p class="muted expense-empty">No expenses logged yet.</p>';
       }
 
-      // Add Debt Summary
       try {
         const debtData = await window.api.finance.debtSummary(tripId);
         const transfers = debtData.transfers || [];
+        html += '<h4 class="debt-title">Who owes whom</h4>';
         if (transfers.length > 0) {
-          html += '<h4 style="margin-bottom: 12px; margin-top: 24px; color: var(--text-primary);">Debt Summary (Who owes who)</h4>';
-          html += '<div style="display: flex; flex-direction: column; gap: 8px;">';
+          html += '<ul class="debt-list">';
           transfers.forEach(t => {
-            html += `<div class="glass-card-static" style="padding: 12px; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid var(--accent-primary);">
-              <div><strong style="color: var(--text-primary);">${t.from_user.name}</strong> <span style="color: var(--text-tertiary);">owes</span> <strong style="color: var(--text-primary);">${t.to_user.name}</strong></div>
-              <div style="font-weight: bold; color: var(--accent-primary);">${Number(t.amount).toFixed(2)} ${t.currency}</div>
-            </div>`;
+            html += `<li class="debt-row">
+              <span><strong>${esc(t.from_user.name)}</strong> pays <strong>${esc(t.to_user.name)}</strong></span>
+              <span class="debt-amount">${formatMoney(t.amount, t.currency)}</span>
+            </li>`;
           });
-          html += '</div>';
+          html += '</ul>';
         } else {
-          html += '<div style="margin-top: 24px; padding: 12px; border-radius: var(--radius-md); background: rgba(16,185,129,0.1); color: #10b981; text-align: center;">All debts are settled up!</div>';
+          html += '<p class="debt-settled">All debts are settled up.</p>';
         }
       } catch (debtErr) {
         console.error("Could not load debt summary", debtErr);
       }
 
       summaryContainer.innerHTML = html;
-      sidebarContainer.innerHTML = `<div style="font-size: 1.5rem; font-weight: 700; text-align: center; color: var(--text-primary);">${total.toFixed(2)} ${'{{ trip.currency }}'}</div>`;
+      sidebarContainer.innerHTML = `<p class="sidebar-stat">${formatMoney(total)}</p>
+        <p class="sidebar-text">${expenses.length} expense${expenses.length === 1 ? '' : 's'} logged</p>`;
     } catch (e) {
       console.error(e);
     }
@@ -445,102 +615,107 @@
         split_type: 'equal'
       });
       document.getElementById('expense-form').reset();
+      document.getElementById('expense-amount').focus();
       loadExpenses();
     } catch (e) {
-      alert(e.message);
+      showToast(e.message, true);
     }
   });
 
-  // AI Generator
-  document.getElementById('btn-toggle-ai-gen').addEventListener('click', () => {
-    const container = document.getElementById('ai-generator-container');
-    container.style.display = container.style.display === 'none' ? 'block' : 'none';
+  // ───── AI Concierge ─────
+  const conciergeForm = document.getElementById('concierge-form');
+  const conciergeInput = document.getElementById('concierge-input');
+
+  document.querySelectorAll('.concierge-suggestions .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      conciergeInput.value = chip.dataset.question;
+      conciergeForm.requestSubmit();
+    });
   });
 
-  document.getElementById('ai-gen-form').addEventListener('submit', async (e) => {
+  conciergeForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const prompt = document.getElementById('ai-gen-prompt').value;
-    const progressDiv = document.getElementById('ai-gen-progress');
-    const btn = document.getElementById('btn-run-ai-gen');
-
-    btn.disabled = true;
-    progressDiv.style.display = 'block';
-    progressDiv.innerHTML = '<span class="animate-pulse">Generating itinerary...</span>';
-
-    try {
-      await window.api.ai.generateItinerary({ trip_id: tripId, prompt });
-      progressDiv.innerHTML = 'Done!';
-      setTimeout(() => {
-        document.getElementById('ai-generator-container').style.display = 'none';
-        progressDiv.style.display = 'none';
-        btn.disabled = false;
-        loadItineraryWithReviews();
-      }, 1500);
-    } catch (e) {
-      progressDiv.innerHTML = 'Error: ' + e.message;
-      btn.disabled = false;
-    }
-  });
-
-  // AI Concierge
-  document.getElementById('concierge-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const input = document.getElementById('concierge-input');
-    const question = input.value;
+    const question = conciergeInput.value;
     const messages = document.getElementById('concierge-messages');
+    const sendBtn = document.getElementById('btn-send-concierge');
 
-    input.value = '';
+    conciergeInput.value = '';
+    sendBtn.disabled = true;
 
-    messages.innerHTML += `<div class="message user"><div class="message-bubble">${question}</div></div>`;
-    messages.scrollTop = messages.scrollHeight;
+    messages.insertAdjacentHTML('beforeend', `<div class="message user"><div class="message-bubble">${esc(question)}</div></div>`);
 
     const aiId = 'ai-msg-' + Date.now();
-    messages.innerHTML += `<div class="message assistant" id="${aiId}"><div class="message-bubble"><span class="content"></span><span class="cursor" style="color: var(--accent-primary);">▊</span></div></div>`;
+    messages.insertAdjacentHTML('beforeend', `<div class="message assistant" id="${aiId}"><div class="message-bubble"><span class="content"></span><span class="cursor">Typing...</span></div></div>`);
     messages.scrollTop = messages.scrollHeight;
 
     const aiMsgEl = document.getElementById(aiId);
     const contentEl = aiMsgEl.querySelector('.content');
     const cursorEl = aiMsgEl.querySelector('.cursor');
+    const done = () => { cursorEl.remove(); sendBtn.disabled = false; };
 
     try {
       const response = await window.api.ai.concierge({ question, trip_id: tripId });
       await window.api.readSSEStream(response, (data) => {
         if (data.type === 'token') {
+          cursorEl.textContent = '';
           contentEl.textContent += data.content;
           messages.scrollTop = messages.scrollHeight;
         } else if (data.type === 'complete' || data.type === 'error') {
           if (data.type === 'error') contentEl.textContent = 'Error: ' + data.message;
-          cursorEl.remove();
+          done();
         }
       });
     } catch (e) {
       contentEl.textContent = 'Error: ' + e.message;
-      cursorEl.remove();
+      done();
     }
   });
 
-  // Chat
+  // ───── Group chat ─────
   let lastMessageTimestamp = null;
   let chatPollInterval = null;
 
+  function scrollChatToBottom() {
+    const container = document.getElementById('chat-messages');
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function senderName(msg) {
+    if (!msg.sender) return 'Voyage';
+    return msg.sender_name || msg.sender.first_name || msg.sender.username;
+  }
+
+  function formatTime(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+
   function renderMessageHtml(msg) {
-    const isMe = msg.sender?.id === currentUserId;
-    const senderName = msg.sender ? (msg.sender.first_name || msg.sender.username) : 'System';
+    if (!msg.sender || msg.is_system) {
+      return `<div class="message system"><div class="message-bubble">${esc(msg.content)}</div></div>`;
+    }
+    const isMe = msg.sender.id === currentUserId;
     return `<div class="message ${isMe ? 'user' : 'assistant'}">
-      <div class="message-sender">${senderName}</div>
-      <div class="message-bubble">${msg.content}</div>
+      ${isMe ? '' : `<div class="message-sender">${esc(senderName(msg))}</div>`}
+      <div class="message-bubble">${esc(msg.content)}<span class="message-time">${formatTime(msg.created_at)}</span></div>
     </div>`;
   }
 
   function updateChatSidebar(msg) {
-    const sidebarContainer = document.getElementById('sidebar-chat');
-    const isSystemMsg = !msg.sender;
-    sidebarContainer.innerHTML = `
-      <span style="font-size: 0.75rem; font-weight: 700; color: var(--accent-primary);">${isSystemMsg ? 'AI' : 'You'}</span> 
-      <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; color: var(--text-secondary);">
-        ${isSystemMsg ? 'AI: ' : 'You: '} ${msg.content}
-      </span>
-    `;
+    const isMe = msg.sender && msg.sender.id === currentUserId;
+    const name = isMe ? 'You' : senderName(msg);
+    document.getElementById('sidebar-chat').innerHTML =
+      `<p class="sidebar-text"><strong>${esc(name)}:</strong> ${esc(msg.content)}</p>`;
+  }
+
+  function chatList() {
+    const container = document.getElementById('chat-messages');
+    let list = container.querySelector('.chat-list');
+    if (!list) {
+      container.innerHTML = '<div class="chat-list"></div>';
+      list = container.querySelector('.chat-list');
+    }
+    return list;
   }
 
   async function loadChat() {
@@ -550,24 +725,22 @@
       const sidebarContainer = document.getElementById('sidebar-chat');
 
       if (messages.length === 0) {
-        container.innerHTML = '<div style="color: var(--text-tertiary); text-align: center; margin-top: 20px;">No messages yet. Say hi!</div>';
-        sidebarContainer.innerHTML = 'AI: Ask me anything!';
+        container.innerHTML = '<p class="chat-empty">No messages yet. Say hi to the group.</p>';
+        sidebarContainer.innerHTML = '<p class="sidebar-text">No messages yet.</p>';
         lastMessageTimestamp = null;
         return;
       }
 
-      let html = '';
-      messages.forEach(msg => { html += renderMessageHtml(msg); });
-      container.innerHTML = `<div style="display: flex; flex-direction: column; gap: 8px;">${html}</div>`;
-      container.scrollTop = container.scrollHeight;
+      chatList().innerHTML = messages.map(renderMessageHtml).join('');
+      scrollChatToBottom();
 
       const lastMsg = messages[messages.length - 1];
       lastMessageTimestamp = lastMsg.created_at;
       updateChatSidebar(lastMsg);
     } catch (e) {
       console.error(e);
-      document.getElementById('chat-messages').innerHTML = '<span style="color: var(--accent-danger);">Error loading chat.</span>';
-      document.getElementById('sidebar-chat').innerHTML = '<span style="color: var(--accent-danger);">Error loading chat.</span>';
+      document.getElementById('chat-messages').innerHTML = '<p class="error-text">Error loading chat.</p>';
+      document.getElementById('sidebar-chat').innerHTML = '<p class="error-text">Error loading chat.</p>';
     }
   }
 
@@ -577,19 +750,9 @@
       const newMessages = await window.api.chat.poll(groupId, lastMessageTimestamp);
       if (newMessages.length === 0) return;
 
-      const container = document.getElementById('chat-messages');
-      let wrapper = container.querySelector('div');
-      if (!wrapper) {
-        wrapper = document.createElement('div');
-        wrapper.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
-        container.innerHTML = '';
-        container.appendChild(wrapper);
-      }
-
-      newMessages.forEach(msg => {
-        wrapper.insertAdjacentHTML('beforeend', renderMessageHtml(msg));
-      });
-      container.scrollTop = container.scrollHeight;
+      const list = chatList();
+      newMessages.forEach(msg => list.insertAdjacentHTML('beforeend', renderMessageHtml(msg)));
+      scrollChatToBottom();
 
       const lastMsg = newMessages[newMessages.length - 1];
       lastMessageTimestamp = lastMsg.created_at;
@@ -599,7 +762,7 @@
     }
   }
 
-  // Start polling every 3 seconds
+  // Poll every 3 seconds while the browser tab is visible
   function startChatPolling() {
     if (chatPollInterval) return;
     chatPollInterval = setInterval(pollChat, 3000);
@@ -612,12 +775,11 @@
     }
   }
 
-  // Pause polling when tab is hidden to save resources
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopChatPolling();
     } else {
-      pollChat(); // Immediately fetch any missed messages
+      pollChat();
       startChatPolling();
     }
   });
@@ -631,51 +793,40 @@
     input.value = '';
     try {
       const sentMsg = await window.api.chat.send(groupId, content);
-      // Append sent message immediately for instant feedback
-      const container = document.getElementById('chat-messages');
-      let wrapper = container.querySelector('div');
-      if (!wrapper) {
-        wrapper = document.createElement('div');
-        wrapper.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
-        container.innerHTML = '';
-        container.appendChild(wrapper);
-      }
-      wrapper.insertAdjacentHTML('beforeend', renderMessageHtml(sentMsg));
-      container.scrollTop = container.scrollHeight;
+      chatList().insertAdjacentHTML('beforeend', renderMessageHtml(sentMsg));
+      scrollChatToBottom();
       lastMessageTimestamp = sentMsg.created_at;
       updateChatSidebar(sentMsg);
     } catch (e) {
-      alert(e.message);
+      input.value = content;
+      showToast(e.message, true);
     }
   });
 
-  // Show/hide submit reviews button based on itinerary content
+  // ───── Ratings ─────
   function updateSubmitReviewsButton() {
     const container = document.getElementById('submit-reviews-container');
     const cards = document.querySelectorAll('.activity-card[data-activity-id]');
-    container.style.display = cards.length > 0 ? 'block' : 'none';
+    container.style.display = cards.length > 0 ? 'flex' : 'none';
   }
 
-  // Submit Reviews handler
   document.getElementById('btn-submit-reviews').addEventListener('click', async () => {
     const cards = document.querySelectorAll('.activity-card[data-activity-id]');
     const reviews = [];
 
     cards.forEach(card => {
-      const activityId = parseInt(card.dataset.activityId);
-      const activityTitle = card.dataset.activityTitle;
       const checkedStar = card.querySelector('.star-rating input:checked');
       if (checkedStar) {
         reviews.push({
-          activity_id: activityId,
-          activity_title: activityTitle,
+          activity_id: parseInt(card.dataset.activityId),
+          activity_title: card.dataset.activityTitle,
           rating: parseInt(checkedStar.value),
         });
       }
     });
 
     if (reviews.length === 0) {
-      showToast('Please rate at least one activity before submitting.', true);
+      showToast('Rate at least one activity before submitting.', true);
       return;
     }
 
@@ -685,37 +836,18 @@
 
     try {
       await window.api.itinerary.submitReviews(tripId, reviews);
-      showToast(`${reviews.length} review${reviews.length > 1 ? 's' : ''} submitted successfully!`);
-      // Clear all star selections
+      showToast(`${reviews.length} rating${reviews.length > 1 ? 's' : ''} submitted`);
       document.querySelectorAll('.star-rating input:checked').forEach(input => input.checked = false);
     } catch (e) {
       showToast('Error: ' + e.message, true);
     } finally {
       btn.disabled = false;
-      btn.innerHTML = 'Submit Reviews';
+      btn.textContent = 'Submit ratings';
     }
   });
 
-  function showToast(message, isError = false) {
-    // Remove any existing toast
-    const existing = document.querySelector('.review-toast');
-    if (existing) existing.remove();
-
-    const toast = document.createElement('div');
-    toast.className = 'review-toast' + (isError ? ' error' : '');
-    toast.textContent = message;
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-      toast.style.animation = 'toastSlideOut 0.3s ease forwards';
-      setTimeout(() => toast.remove(), 300);
-    }, 3000);
-  }
-
-  // Patch loadItinerary to show submit button after loading
-  const _origLoadItinerary = loadItinerary;
   async function loadItineraryWithReviews() {
-    await _origLoadItinerary();
+    await loadItinerary();
     updateSubmitReviewsButton();
   }
 

@@ -7,22 +7,22 @@ test.describe('Landing Page E2E Tests', () => {
 
   test('should render the landing page with title and hero section', async ({ page }) => {
     // Check page title
-    await expect(page).toHaveTitle(/AI Travel Hub/);
+    await expect(page).toHaveTitle(/Voyage/);
 
     // Check hero header logo text
     const logoText = page.locator('.hero-header');
-    await expect(logoText).toContainText('Voyage AI Travel');
+    await expect(logoText).toContainText('Voyage');
 
     // Check hero heading title
     const mainTitle = page.locator('.hero-title');
-    await expect(mainTitle).toContainText('Your Personal AI Travel Agent');
+    await expect(mainTitle).toContainText('Plan a group trip');
   });
 
   test('should display recommended destinations and features', async ({ page }) => {
     // Verify features grid is loaded
     const features = page.locator('.features-grid .feature-card');
     await expect(features).toHaveCount(4);
-    await expect(features.first()).toContainText('AI-Powered Planning');
+    await expect(features.first()).toContainText('Itinerary');
 
     // Verify destinations grid is loaded
     const destinations = page.locator('.destinations-grid .destination-card');

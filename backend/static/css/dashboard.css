@@ -1,0 +1,303 @@
+/* ───────── Dashboard ───────── */
+
+.dash-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Dark band under the header with map contour lines */
+
+/* The gradient calms the lines behind the text on the left */
+.dash-band {
+  background:
+    linear-gradient(to right, rgba(20, 21, 24, 0.85) 0%, rgba(20, 21, 24, 0.6) 35%, rgba(20, 21, 24, 0) 70%),
+    var(--raven) url("../images/topo.svg") 50% 38% / 1600px 900px;
+  color: var(--text-on-dark);
+}
+
+.dash-head {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--s-8) var(--s-5) var(--s-7);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-5);
+  flex-wrap: wrap;
+}
+
+.dash-head h1 {
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--s-1);
+}
+
+.dash-summary {
+  max-width: 520px;
+  color: var(--text-on-dark-2);
+}
+
+.dash-actions {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+/* Group cards: a strip of the map on top, details below */
+
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--s-4);
+}
+
+.group-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: 0 0 var(--s-4);
+  overflow: hidden;
+}
+
+.group-card > :not(.group-card-map) {
+  margin-left: var(--s-4);
+  margin-right: var(--s-4);
+}
+
+.group-card-map {
+  position: relative;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--s-4);
+  background: var(--raven) url("../images/topo.svg") 0 0 / 960px 540px;
+  color: var(--text-on-dark);
+}
+
+/* A different part of the map on each card */
+.group-card:nth-child(4n + 2) .group-card-map { background-position: -310px -140px; }
+.group-card:nth-child(4n + 3) .group-card-map { background-position: -620px -330px; }
+.group-card:nth-child(4n + 4) .group-card-map { background-position: -130px -400px; }
+
+.group-card-map h3 {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.group-card-trips {
+  color: var(--text-on-dark-2);
+  font-size: 0.875rem;
+}
+
+.invite-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-3);
+  background: var(--powder-soft);
+  border: 1px solid var(--powder);
+  border-radius: var(--r-md);
+}
+
+.invite-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.invite-row code {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--raven);
+}
+
+.group-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.group-leave {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  min-height: 32px;
+  padding: 0 var(--s-2);
+  border: none;
+  border-radius: var(--r-sm);
+  background: rgba(20, 21, 24, 0.6);
+  color: var(--text-on-dark-2);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.group-leave:hover {
+  background: var(--poppy);
+  color: var(--text-on-dark);
+}
+
+/* Trips of a group */
+
+.trips-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s-4);
+}
+
+.trips-head .section-title {
+  display: block;
+  flex: 1 1 220px;
+  margin-bottom: 0;
+}
+
+.trips-head .section-title:focus {
+  outline: none;
+}
+
+.trip-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.trip-card {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+  color: var(--text);
+  text-decoration: none;
+  align-items: center;
+}
+
+.trip-card:hover {
+  color: var(--text);
+}
+
+.trip-card-photo {
+  width: 120px;
+  height: 90px;
+  flex-shrink: 0;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--raven) url("../images/topo.svg") -200px -260px / 640px 360px;
+  color: var(--text-on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.trip-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.trip-card-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.trip-card h3 {
+  font-size: 1.125rem;
+  margin-bottom: var(--s-1);
+}
+
+.trip-card-dates {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.trip-card-items {
+  margin-top: var(--s-2);
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+.trip-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-1);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.trip-card-budget {
+  margin-top: var(--s-2);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.trip-card-budget-label {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+/* Modals */
+
+.invite-input {
+  font-family: var(--mono);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.form-row-budget {
+  grid-template-columns: 2fr 1fr;
+}
+
+@media (max-width: 640px) {
+  .dash-band {
+    background:
+      linear-gradient(rgba(20, 21, 24, 0.55), rgba(20, 21, 24, 0.55)),
+      var(--raven) url("../images/topo.svg") 50% 38% / 1600px 900px;
+  }
+
+  .dash-head {
+    align-items: flex-start;
+    padding: var(--s-6) var(--s-4);
+  }
+
+  .group-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .trip-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .trip-card-photo {
+    width: 100%;
+    height: 140px;
+  }
+
+  .trip-card-side {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: var(--s-2);
+  }
+
+  .trip-card-budget {
+    margin-top: 0;
+  }
+}

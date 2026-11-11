@@ -1,198 +1,301 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Voyage, group trip planner{% endblock %}
+
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/landing.css' %}">
+<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=9">
 {% endblock %}
 
 {% block content %}
 <div class="landing-page">
-  <!-- Hero Section -->
-  <section class="hero-section" style="background-image: url('{% static 'images/hero_bg.png' %}')">
-    <header class="hero-header">
-      <div style="display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: 800; color: white;">
-        Voyage AI Travel
+  <header class="hero-header on-dark">
+    <a class="app-logo" href="{% url 'landing' %}"><span class="logo-mark" aria-hidden="true"></span>Voyage</a>
+    <nav class="hero-nav" aria-label="Account">
+      {% if request.user.is_authenticated %}
+      <a class="header-link" href="{% url 'dashboard' %}">Your trips</a>
+      <a class="btn btn-primary btn-sm" href="{% url 'dashboard' %}">Plan a Trip</a>
+      {% else %}
+      <a class="header-link" href="{% url 'login' %}">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="{% url 'login' %}">Plan a Trip</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero-section on-dark" aria-labelledby="hero-title">
+      <div class="hero-bg" id="hero-bg" aria-hidden="true">
+        <div class="hero-scene">
+          <img class="scene-layer" src="{% static 'images/scene-back.jpg' %}" alt="" width="2400" height="1200" fetchpriority="high" />
+          <svg class="scene-wind" viewBox="0 0 2400 1200" preserveAspectRatio="none">
+            <path pathLength="100" d="M80 300 C 300 200, 520 380, 780 290 S 1180 190, 1380 280 C 1470 320, 1540 280, 1520 240 C 1500 205, 1445 225, 1462 258" />
+            <path class="wind-poppy" pathLength="100" d="M520 200 C 740 120, 940 270, 1180 190 S 1580 110, 1820 200 C 1910 235, 1980 195, 1955 160 C 1932 130, 1880 150, 1895 180" />
+            <path pathLength="100" d="M260 470 C 480 400, 700 540, 940 460 S 1340 380, 1560 450" />
+            <path class="wind-poppy" pathLength="100" d="M1180 380 C 1380 310, 1560 440, 1780 370 S 2140 300, 2340 360" />
+            <path pathLength="100" d="M40 150 C 260 90, 440 220, 660 150 S 1000 90, 1160 140" />
+          </svg>
+          <div class="scene-mist scene-mist-far"></div>
+          <img class="scene-layer scene-trees-mid" src="{% static 'images/scene-trees-mid.webp' %}" alt="" width="2400" height="1200" />
+          <div class="scene-mist scene-mist-near"></div>
+          <img class="scene-layer scene-trees-near" src="{% static 'images/scene-trees-near.webp' %}" alt="" width="2400" height="1200" />
+          <img class="scene-layer" src="{% static 'images/scene-lake.webp' %}" alt="" width="2400" height="1200" />
+        </div>
       </div>
-      <nav class="hero-nav">
-        <a class="btn btn-primary" href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">Plan a Trip</a>
+      <div class="hero-content">
+        <h1 class="hero-title" id="hero-title">Plan a group trip in one shared place</h1>
+        <p class="hero-lead">Itinerary, checklist, chat and costs, shared with everyone going.</p>
+
+        <form class="trip-search" id="trip-search" novalidate>
+          <div class="search-field search-field-dest">
+            <label for="search-destination">Where are you going?</label>
+            <input id="search-destination" name="destination" class="input" type="text"
+                   placeholder="City or country" autocomplete="off" required maxlength="200" />
+          </div>
+          <div class="search-field">
+            <label for="search-start">Start date</label>
+            <input id="search-start" name="start" class="input" type="date" />
+          </div>
+          <div class="search-field">
+            <label for="search-end">End date</label>
+            <input id="search-end" name="end" class="input" type="date" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg search-submit">Start planning</button>
+          <p class="search-error" id="search-error" role="alert" hidden></p>
+        </form>
+
+        <nav class="hero-popular" aria-label="Popular destinations">
+          <span class="hero-popular-label" aria-hidden="true">Popular</span>
+          <div class="destinations-grid">
+            <a class="destination-card" href="{% url 'login' %}" data-destination="Kyoto, Japan">Kyoto<span class="visually-hidden">, start a trip</span></a>
+            <a class="destination-card" href="{% url 'login' %}" data-destination="Italy">Italy<span class="visually-hidden">, start a trip</span></a>
+            <a class="destination-card" href="{% url 'login' %}" data-destination="Iceland">Iceland<span class="visually-hidden">, start a trip</span></a>
+            <a class="destination-card" href="{% url 'login' %}" data-destination="Tokyo, Japan">Tokyo<span class="visually-hidden">, start a trip</span></a>
+            <a class="destination-card" href="{% url 'login' %}" data-destination="Paris, France">Paris<span class="visually-hidden">, start a trip</span></a>
+          </div>
+        </nav>
+      </div>
+    </section>
+
+    <section class="landing-section" aria-labelledby="features-title">
+      <div class="features-layout">
+        <h2 id="features-title">One trip page for the whole group</h2>
+        <div class="features-grid">
+          <article class="feature-card">
+            <span class="feature-index" aria-hidden="true">01</span>
+            <h3>Itinerary</h3>
+            <p>An AI draft you edit together.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index" aria-hidden="true">02</span>
+            <h3>Shared expenses</h3>
+            <p>Equal splits, fewest transfers.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index" aria-hidden="true">03</span>
+            <h3>Checklist</h3>
+            <p>One list everyone can tick.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index" aria-hidden="true">04</span>
+            <h3>Chat and concierge</h3>
+            <p>Group chat and AI tips.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="how-it-works" aria-labelledby="how-title">
+      <h2 class="section-title-lg" id="how-title">How it works</h2>
+      <ol class="how-it-works-list">
+        <li class="how-it-works-item"><span class="step-number" aria-hidden="true">1</span><h3>Create a group</h3></li>
+        <li class="how-it-works-item"><span class="step-number" aria-hidden="true">2</span><h3>Share the invite code</h3></li>
+        <li class="how-it-works-item"><span class="step-number" aria-hidden="true">3</span><h3>Plan the trip together</h3></li>
+        <li class="how-it-works-item"><span class="step-number" aria-hidden="true">4</span><h3>Settle up</h3></li>
+      </ol>
+    </section>
+
+    <section class="cta-band on-dark" aria-labelledby="cta-title">
+      <div class="cta-inner">
+        <h2 id="cta-title">Got a trip coming up?</h2>
+        {% if request.user.is_authenticated %}
+        <a class="btn btn-primary btn-lg" href="{% url 'dashboard' %}">Go to your trips</a>
+        {% else %}
+        <a class="btn btn-primary btn-lg" href="{% url 'login' %}?mode=signup">Create an account</a>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer landing-footer">
+    <div class="site-footer-inner">
+      <span>&copy; 2026 Voyage</span>
+      <nav aria-label="Footer">
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'dashboard' %}">Your trips</a>
+        <a href="{% url 'logout' %}">Log out</a>
+        {% else %}
+        <a href="{% url 'login' %}">Sign in</a>
+        <a href="{% url 'login' %}?mode=signup">Create an account</a>
+        {% endif %}
       </nav>
-    </header>
-
-    <div class="hero-content">
-      <h1 class="hero-title">
-        Your Personal AI Travel Agent.<br />
-        Effortlessly Plan &amp; Book Your Next Journey.
-      </h1>
     </div>
-  </section>
-
-  <!-- Feature Cards Grid -->
-  <section class="features-grid">
-    <div class="feature-card">
-      <div class="feature-icon-wrapper">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="21"></line></svg>
-      </div>
-      <h3>AI-Powered Planning</h3>
-      <p>Optimized itineraries tailored to your preferences, time, and budget.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon-wrapper">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-      </div>
-      <h3>24/7 Assistance</h3>
-      <p>Your on-the-go concierge for local tips, restaurants, and emergencies.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon-wrapper">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-      </div>
-      <h3>Personalized Itineraries</h3>
-      <p>Smart checklists and expense tracking seamlessly integrated.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon-wrapper">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-      </div>
-      <h3>Smart Deals</h3>
-      <p>Price drop alerts and travel deals found automatically.</p>
-    </div>
-  </section>
-
-  <!-- Content Section (Destinations & How It Works) -->
-  <section class="content-section" id="destinations">
-    <div>
-      <div class="section-header">
-        <h2>Recommended Destinations</h2>
-        <a href="#all" class="view-all">View all</a>
-      </div>
-      <div class="destinations-grid">
-        <div class="destination-card">
-          <img src="{% static 'images/kyoto.png' %}" alt="Kyoto" />
-          <div class="overlay"><h4>Kyoto</h4></div>
-        </div>
-        <div class="destination-card">
-          <img src="{% static 'images/italy.png' %}" alt="Italy" />
-          <div class="overlay"><h4>Italy</h4></div>
-        </div>
-        <div class="destination-card">
-          <img src="{% static 'images/iceland.png' %}" alt="Iceland" />
-          <div class="overlay"><h4>Iceland</h4></div>
-        </div>
-        <div class="destination-card">
-          <img src="{% static 'images/tokyo.png' %}" alt="Tokyo" />
-          <div class="overlay"><h4>Tokyo</h4></div>
-        </div>
-        <div class="destination-card">
-          <img src="{% static 'images/paris.png' %}" alt="Paris" />
-          <div class="overlay"><h4>Paris</h4></div>
-        </div>
-      </div>
-    </div>
-
-    <div id="how-it-works">
-      <div class="section-header">
-        <h2>How It Works</h2>
-      </div>
-      <div class="how-it-works-list">
-        <div class="how-it-works-item">
-          <div class="step-number">1</div>
-          <div class="step-text">Share your dream destination and travel style with our AI.</div>
-        </div>
-        <div class="how-it-works-item">
-          <div class="step-number">2</div>
-          <div class="step-text">Review your personalized, optimized itinerary in seconds.</div>
-        </div>
-        <div class="how-it-works-item">
-          <div class="step-number">3</div>
-          <div class="step-text">Invite friends, track expenses, and manage checklists together.</div>
-        </div>
-        <div class="how-it-works-item">
-          <div class="step-number">4</div>
-          <div class="step-text">Travel stress-free with 24/7 AI Concierge assistance.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer class="landing-footer">
-    © 2026 Voyage AI Travel | <a href="#privacy">Privacy Policy</a> | <a href="#terms">Terms of Service</a> | <a href="#contact">Contact</a>
   </footer>
-
-  <button id="floating-chat-btn" style="
-      position: fixed; bottom: 24px; right: 24px; z-index: 1000;
-      width: 60px; height: 60px; border-radius: 50%;
-      background: var(--gradient-primary); color: white; border: none;
-      box-shadow: var(--shadow-glow); cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 0.3s;">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+  <button id="floating-chat-btn" class="floating-chat-btn" type="button"
+          aria-controls="floating-chat-container" aria-expanded="false">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    <span>Ask the assistant</span>
   </button>
 
-  <div id="floating-chat-container" class="floating-chat-container" style="display: none;">
+  <div id="floating-chat-container" class="floating-chat-container" role="dialog"
+       aria-labelledby="floating-chat-title" style="display: none;">
     <div class="floating-chat-header">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(45deg);"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg> AI Travel Assistant
-      </div>
-      <button id="close-chat-btn" style="background: transparent; border: none; color: white; cursor: pointer; font-size: 1.2rem;">×</button>
+      <h2 id="floating-chat-title">Travel assistant</h2>
+      <button id="close-chat-btn" class="floating-chat-close" type="button" aria-label="Close assistant">&times;</button>
     </div>
 
-    <div class="chat-messages" id="chat-messages">
+    <div class="chat-messages" id="chat-messages" aria-live="polite">
       <div class="message assistant">
-        <div class="message-sender-label">Agent</div>
+        <div class="message-sender-label">Assistant</div>
         <div class="message-bubble">Hi there! I am your personal AI Travel Assistant. Where would you like to go today?</div>
-        <div class="message-timestamp">Just now</div>
       </div>
     </div>
 
-    <div class="chat-input-area">
-      <div class="chat-input-wrapper">
-        <input type="text" id="chat-input" placeholder="Type a message..." />
-        <button class="btn-send" id="btn-send">↑</button>
-      </div>
-    </div>
+    <form class="chat-input-area" id="floating-chat-form">
+      <label for="chat-input" class="visually-hidden">Message the assistant</label>
+      <input type="text" id="chat-input" class="input" placeholder="Ask about a destination" autocomplete="off" />
+      <button type="submit" class="btn btn-primary" id="btn-send">Send</button>
+    </form>
   </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script type="module">
+  const isAuthenticated = {{ request.user.is_authenticated|yesno:"true,false" }};
+  const loginUrl = "{% url 'login' %}";
+  const dashboardUrl = "{% url 'dashboard' %}";
+
+  // Where a "start a trip" action should go: the dashboard opens the trip form prefilled.
+  // Signed-out visitors go through login first and land back on the same dashboard URL.
+  function planUrl(params) {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => { if (value) query.set(key, value); });
+    const target = `${dashboardUrl}?${query.toString()}`;
+    return isAuthenticated ? target : `${loginUrl}?next=${encodeURIComponent(target)}`;
+  }
+
+  document.querySelectorAll('.destination-card[data-destination]').forEach(card => {
+    card.href = planUrl({ destination: card.dataset.destination });
+  });
+
+  // Pause the hero animation while it is scrolled out of view
+  const heroBg = document.getElementById('hero-bg');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => heroBg.classList.toggle('is-paused', !entry.isIntersecting)).observe(heroBg);
+  }
+
+  // Trip search
+  const searchForm = document.getElementById('trip-search');
+  const searchDest = document.getElementById('search-destination');
+  const searchStart = document.getElementById('search-start');
+  const searchEnd = document.getElementById('search-end');
+  const searchError = document.getElementById('search-error');
+
+  const today = new Date().toISOString().split('T')[0];
+  searchStart.min = today;
+  searchEnd.min = today;
+  searchStart.addEventListener('change', () => {
+    searchEnd.min = searchStart.value || today;
+    if (searchEnd.value && searchEnd.value < searchStart.value) searchEnd.value = searchStart.value;
+  });
+
+  function showSearchError(message, field) {
+    searchError.textContent = message;
+    searchError.hidden = false;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', 'search-error');
+    field.focus();
+  }
+
+  searchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    [searchDest, searchEnd].forEach(f => { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); });
+    searchError.hidden = true;
+
+    const destination = searchDest.value.trim();
+    if (!destination) {
+      showSearchError('Enter a destination to start planning.', searchDest);
+      return;
+    }
+    if (searchStart.value && searchEnd.value && searchEnd.value < searchStart.value) {
+      showSearchError('The end date must be on or after the start date.', searchEnd);
+      return;
+    }
+    window.location.href = planUrl({ destination, start: searchStart.value, end: searchEnd.value });
+  });
+
+  // Floating assistant
   const chatBtn = document.getElementById('floating-chat-btn');
   const chatContainer = document.getElementById('floating-chat-container');
   const closeBtn = document.getElementById('close-chat-btn');
   const chatMessages = document.getElementById('chat-messages');
+  const chatForm = document.getElementById('floating-chat-form');
   const chatInput = document.getElementById('chat-input');
   const sendBtn = document.getElementById('btn-send');
   let isThinking = false;
 
-  chatBtn.onclick = () => {
+  function openChat() {
     chatBtn.style.display = 'none';
+    chatBtn.setAttribute('aria-expanded', 'true');
     chatContainer.style.display = 'flex';
-  };
+    chatInput.focus();
+  }
 
-  closeBtn.onclick = () => {
+  function closeChat() {
     chatContainer.style.display = 'none';
     chatBtn.style.display = 'flex';
-  };
+    chatBtn.setAttribute('aria-expanded', 'false');
+    chatBtn.focus();
+  }
+
+  chatBtn.addEventListener('click', openChat);
+  closeBtn.addEventListener('click', closeChat);
+  chatContainer.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChat(); });
 
   function appendMessage(role, content, showThinking = false) {
     const msgDiv = document.createElement('div');
     msgDiv.className = `message ${role}`;
 
-    const senderLabel = role === 'assistant'
-      ? `<div class="message-sender-label">Agent</div>`
-      : '';
+    if (role === 'assistant') {
+      const label = document.createElement('div');
+      label.className = 'message-sender-label';
+      label.textContent = 'Assistant';
+      msgDiv.appendChild(label);
+    }
 
-    msgDiv.innerHTML = `
-      ${senderLabel}
-      <div class="message-bubble">
-        <span class="content">${content}</span>
-        ${showThinking ? '<span class="thinking-cursor" style="opacity:0.6;">▊</span>' : ''}
-      </div>
-      <div class="message-timestamp">Just now</div>
-    `;
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble';
+    const contentSpan = document.createElement('span');
+    contentSpan.className = 'content';
+    contentSpan.textContent = content;
+    bubble.appendChild(contentSpan);
+    if (showThinking) {
+      const cursor = document.createElement('span');
+      cursor.className = 'thinking-cursor';
+      cursor.textContent = 'Typing...';
+      bubble.appendChild(cursor);
+    }
+    msgDiv.appendChild(bubble);
+
     chatMessages.appendChild(msgDiv);
     chatMessages.scrollTop = chatMessages.scrollHeight;
     return msgDiv;
+  }
+
+  function finishThinking(cursor) {
+    if (cursor) cursor.remove();
+    isThinking = false;
+    sendBtn.disabled = false;
   }
 
   async function handleSend() {
@@ -201,6 +304,17 @@
 
     chatInput.value = '';
     appendMessage('user', question);
+
+    // The concierge endpoint needs an account, so signed-out visitors get a sign-in link instead.
+    if (!isAuthenticated) {
+      const reply = appendMessage('assistant', 'The assistant answers signed-in travellers. ');
+      const link = document.createElement('a');
+      link.href = `${loginUrl}?next=${encodeURIComponent('/')}`;
+      link.textContent = 'Sign in to ask';
+      reply.querySelector('.message-bubble').appendChild(link);
+      return;
+    }
+
     isThinking = true;
     sendBtn.disabled = true;
 
@@ -213,24 +327,23 @@
 
       await window.api.readSSEStream(response, (data) => {
         if (data.type === 'token') {
+          if (cursor && cursor.isConnected) cursor.remove();
           contentSpan.textContent += data.content;
           chatMessages.scrollTop = chatMessages.scrollHeight;
         } else if (data.type === 'complete' || data.type === 'error') {
           if (data.type === 'error') contentSpan.textContent = 'Error: ' + data.message;
-          if (cursor) cursor.remove();
-          isThinking = false;
-          sendBtn.disabled = false;
+          finishThinking(cursor);
         }
       });
     } catch (e) {
       contentSpan.textContent = 'Error: ' + e.message;
-      if (cursor) cursor.remove();
-      isThinking = false;
-      sendBtn.disabled = false;
+      finishThinking(cursor);
     }
   }
 
-  sendBtn.onclick = handleSend;
-  chatInput.onkeydown = (e) => { if (e.key === 'Enter') handleSend(); };
+  chatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleSend();
+  });
 </script>
 {% endblock %}
