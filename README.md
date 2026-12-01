@@ -232,7 +232,7 @@ When a limit is exceeded, the API returns:
 
 ## Running Locally
 
-The project's default settings expect PostgreSQL. The quickest way to run it on your own machine is with SQLite, using a small settings file kept outside the repository so it never gets committed. The commands below are for Linux and macOS.
+The app reads its configuration from a `.env` file in the project root. With `USE_SQLITE=True` it uses a local SQLite file instead of PostgreSQL, so nothing else needs to be installed. The commands below are for Linux and macOS.
 
 **1. Go to the project folder** (the folder you cloned):
 
@@ -250,31 +250,34 @@ python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt
 ```
 
-**3. Create the SQLite settings file** in your home folder, outside the repository:
+**3. Create your `.env`** from the example. Its defaults already run the app locally with SQLite:
 
 ```bash
-mkdir -p ~/voyage-preview && printf "from config.settings import *\nDATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': '$HOME/voyage-preview/db.sqlite3'}}\n" > ~/voyage-preview/preview_settings.py
+cp .env.example .env
 ```
 
 **4. Create the database tables** (first time only, and again after pulling new migrations):
 
 ```bash
-PYTHONPATH=~/voyage-preview DJANGO_SETTINGS_MODULE=preview_settings .venv/bin/python backend/manage.py migrate
+.venv/bin/python backend/manage.py migrate
 ```
 
 **5. Start the server:**
 
 ```bash
-PYTHONPATH=~/voyage-preview DJANGO_SETTINGS_MODULE=preview_settings .venv/bin/python backend/manage.py runserver
+.venv/bin/python backend/manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/ and create an account from the Sign Up tab. Next time, only step 5 is needed (run it from the project folder). Stop the server with Ctrl+C.
+Open http://127.0.0.1:8000/ and create an account from the Sign Up tab. Next time, only step 5 is needed (run it from the project folder). Stop the server with Ctrl+C. The SQLite database is created at `backend/db.sqlite3` and is ignored by git.
 
 **Good to know:**
 
-- **AI features** (itinerary generator and concierge) need either Ollama running locally or a `GROQ_API_KEY` environment variable. The rest of the site works without them.
+- **`.env` is never committed.** It is listed in `.gitignore`. Only `.env.example`, which has no real keys, is in the repository.
+- **The itinerary generator and the concierge** call an OpenAI-compatible endpoint, by default Ollama on your machine (`OLLAMA_BASE_URL`). Without one, those two features do not work; the rest of the site does.
+- **Chat moderation** uses Groq. With `GROQ_API_KEY` empty, every chat message is allowed.
+- **Google sign-in** only works with `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` filled in. Email sign-up works without them.
 - **If the pages look unstyled or outdated** after pulling changes, refresh with Ctrl+Shift+R so the browser fetches the new CSS.
-- **The production setup** uses Docker Compose with PostgreSQL. It needs a `.env` file with the database settings, which is not in the repository; ask whoever manages the deployment for it.
+- **On the server** (Docker Compose), the `.env` sits next to `docker-compose.yml`. Set `USE_SQLITE=False` there to use PostgreSQL with the `DB_*` values, set `DEBUG=False`, and fill in the Redis values noted in `.env.example`.
 
 ---
 
