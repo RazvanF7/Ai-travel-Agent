@@ -12,6 +12,7 @@ AI Travel Hub is a collaborative trip-planning platform powered by AI agents. It
 - [Live Demo & Website](#live-demo--website)
 - [Tech Stack](#tech-stack)
 - [AI Agents](#ai-agents)
+- [Running Locally](#running-locally)
 - [Automated Tests](#automated-tests)
 - [CI/CD](#cicd)
 - [AI Development Report](#ai-development-report)
@@ -226,6 +227,54 @@ When a limit is exceeded, the API returns:
 ```
 
 **Status check endpoint:** `GET /api/ai/status/` -- returns current rate limit state for the authenticated user.
+
+---
+
+## Running Locally
+
+The project's default settings expect PostgreSQL. The quickest way to run it on your own machine is with SQLite, using a small settings file kept outside the repository so it never gets committed. The commands below are for Linux and macOS.
+
+**1. Go to the project folder** (the folder you cloned):
+
+```bash
+cd proiect
+```
+
+**2. Create a Python virtual environment and install the dependencies:**
+
+```bash
+python3 -m venv .venv
+```
+
+```bash
+.venv/bin/pip install -r backend/requirements.txt
+```
+
+**3. Create the SQLite settings file** in your home folder, outside the repository:
+
+```bash
+mkdir -p ~/voyage-preview && printf "from config.settings import *\nDATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': '$HOME/voyage-preview/db.sqlite3'}}\n" > ~/voyage-preview/preview_settings.py
+```
+
+**4. Create the database tables** (first time only, and again after pulling new migrations):
+
+```bash
+PYTHONPATH=~/voyage-preview DJANGO_SETTINGS_MODULE=preview_settings .venv/bin/python backend/manage.py migrate
+```
+
+**5. Start the server:**
+
+```bash
+PYTHONPATH=~/voyage-preview DJANGO_SETTINGS_MODULE=preview_settings .venv/bin/python backend/manage.py runserver
+```
+
+Open http://127.0.0.1:8000/ and create an account from the Sign Up tab. Next time, only step 5 is needed (run it from the project folder). Stop the server with Ctrl+C.
+
+**Good to know:**
+
+- **AI features** (itinerary generator and concierge) need either Ollama running locally or a `GROQ_API_KEY` environment variable. The rest of the site works without them.
+- **If the pages look unstyled or outdated** after pulling changes, refresh with Ctrl+Shift+R so the browser fetches the new CSS.
+- **The production setup** uses Docker Compose with PostgreSQL. It needs a `.env` file with the database settings, which is not in the repository; ask whoever manages the deployment for it.
 
 ---
 
