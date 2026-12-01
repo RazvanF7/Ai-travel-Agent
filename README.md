@@ -1,6 +1,6 @@
 # AI Travel Hub
 
-Planning a group trip is complex: coordinating destinations, budgets, itineraries, and expenses across multiple people typically requires juggling spreadsheets, messaging apps, and booking sites. We solved this by centralizing the entire workflow into one platform enhanced with artificial intelligence.
+Planning a group trip is a complex task: coordinating destinations, budgets, itineraries, and expenses across multiple people typically requires juggling spreadsheets, messaging apps, and booking sites. We solved this by centralizing the entire workflow into one platform enhanced with artificial intelligence.
 
 AI Travel Hub is a collaborative trip-planning platform powered by AI agents. It enables groups of travelers to organize trips together, generate smart itineraries, manage shared expenses, and communicate in real time, all through a single web application.
 
